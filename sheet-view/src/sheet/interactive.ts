@@ -1,7 +1,8 @@
 /**
  * Post-process `HtmlDivFormatter` output before it is inserted with `v-html`.
  *
- * Three jobs:
+ * Three jobs (after escaping `<G>`-style hit-once chords, see
+ * {@link escapeHitOnceChords}):
  *
  *  1. **Sanitize.** `HtmlDivFormatter` does no HTML escaping — lyric,
  *     annotation, title and comment text is interpolated raw, and
@@ -111,8 +112,21 @@ function sanitizeElement(el: Element): void {
  * spacer cells; those are emptied (so `.chord:empty` styling applies) and
  * left inert.
  */
+/**
+ * A chord name in single angle brackets — `<G>`, `<F#m>`, `<Bb7>` — is chart
+ * notation for "hit that chord once", not markup. The formatter passes it
+ * through raw, so without this DOMParser would read it as an unknown element
+ * and the sanitizer would drop it. Uppercase A–G only, so `<b>` (bold) and
+ * other real tags are untouched.
+ */
+const HIT_ONCE_CHORD = /<([A-G][#b]?(?:m|maj|min|dim|aug|sus|add)?\d*)>/g
+
+export function escapeHitOnceChords(html: string): string {
+  return html.replace(HIT_ONCE_CHORD, '&lt;$1&gt;')
+}
+
 export function markChordCells(html: string): string {
-  const doc = new DOMParser().parseFromString(html, 'text/html')
+  const doc = new DOMParser().parseFromString(escapeHitOnceChords(html), 'text/html')
   sanitizeElement(doc.body)
   let isFirst = true
   for (const cell of doc.querySelectorAll('.chord')) {

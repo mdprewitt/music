@@ -1,8 +1,8 @@
 {t: Old Man}  
 {key: A}  
 {artist:Neil Young}  
-<a title="YouTube Video" href="https://www.youtube.com/watch?v=OuVIJlSDOs0" target="_blank">https://www.youtube.com/watch?v=OuVIJlSDOs0</a> 
-Tutorial: <a title="YouTube Video" href="https://www.youtube.com/watch?v=kaEOgSm6Mqk" target="_blank">https://www.youtube.com/watch?v=kaEOgSm6Mqk</a> 
+{c: https://www.youtube.com/watch?v=OuVIJlSDOs0}
+{c: Tutorial: https://www.youtube.com/watch?v=kaEOgSm6Mqk}
 {c: Thanks to Mary Kuskin} 
 [Cmaj7] [A][Cmaj7][A]
 [Cmaj7] Old man look at my life, I'm a lot like [A] you were

@@ -3,6 +3,7 @@ import { defineStore } from 'pinia'
 import { ChordProParser, keyHelpers, type Song } from 'chordsheetjs'
 import { declaredInstrument, detectInstrument } from '@/chords/detectInstrument'
 import { songIdentity, recallKey, rememberKey } from '@/sheet/key'
+import { bracketHitOnceChords } from '@/sheet/hitOnce'
 import { readStored, writeStored } from '@/stores/storage'
 import {
   isDiagramPosition,
@@ -223,7 +224,7 @@ export const useSheetStore = defineStore('sheet', () => {
     try {
       switch (sourceFormat.value) {
         case 'chordpro':
-          song.value = markRaw(new ChordProParser().parse(text))
+          song.value = markRaw(new ChordProParser().parse(bracketHitOnceChords(text)))
           break
       }
       parseError.value = null

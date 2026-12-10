@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { markChordCells } from '../interactive'
+import { escapeHitOnceChords, markChordCells } from '../interactive'
 
 describe('markChordCells', () => {
   // HtmlDivFormatter shape: `.row` of `.column` (chord-over-lyric) units, with
@@ -94,5 +94,34 @@ describe('markChordCells', () => {
     expect(bad).not.toContain('javascript:')
     const good = markChordCells('<div><a href="https://example.com/song">x</a></div>')
     expect(good).toContain('href="https://example.com/song"')
+  })
+})
+
+describe('escapeHitOnceChords', () => {
+  it('escapes a chord name in single angle brackets', () => {
+    expect(escapeHitOnceChords('| <G>')).toBe('| &lt;G&gt;')
+    expect(escapeHitOnceChords('<F#m> <Bb7> <Csus4>')).toBe('&lt;F#m&gt; &lt;Bb7&gt; &lt;Csus4&gt;')
+  })
+
+  it('leaves real markup alone', () => {
+    expect(escapeHitOnceChords('<b>x</b><div class="chord">G</div><Br>')).toBe(
+      '<b>x</b><div class="chord">G</div><Br>',
+    )
+  })
+
+  it('survives markChordCells as visible text instead of being dropped', () => {
+    const out = markChordCells('<div class="lyrics">[Dm] / / / | <G></div>')
+    const doc = new DOMParser().parseFromString(out, 'text/html')
+    expect(doc.body.textContent).toBe('[Dm] / / / | <G>')
+  })
+
+  it('keeps the angle brackets around a bracketed hit-once chord as text', () => {
+    // HtmlDivFormatter output for `| <[G]>`: the `<` and `>` are lyric text.
+    const out = markChordCells(
+      '<div class="column"><div class="lyrics">| <</div></div>' +
+        '<div class="column"><div class="chord">G</div><div class="lyrics">></div></div>',
+    )
+    const doc = new DOMParser().parseFromString(out, 'text/html')
+    expect(doc.body.textContent).toBe('| <G>')
   })
 })
