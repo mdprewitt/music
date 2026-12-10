@@ -25,9 +25,7 @@ type SourceFormat = 'chordpro'
 export type ViewFormat = 'chordpro' | 'html' | 'html-inline' | 'pdf'
 
 export function isViewFormat(value: unknown): value is ViewFormat {
-  return (
-    value === 'chordpro' || value === 'html' || value === 'html-inline' || value === 'pdf'
-  )
+  return value === 'chordpro' || value === 'html' || value === 'html-inline' || value === 'pdf'
 }
 
 const INSTRUMENT_STORAGE_KEY = 'sheet-view:instrument'
@@ -104,9 +102,7 @@ export const useSheetStore = defineStore('sheet', () => {
   // When pinned, the diagram strip stays put (position: sticky) while the chart scrolls.
   const pinDiagrams = ref<boolean>(readStored(PIN_DIAGRAMS_STORAGE_KEY, asBoolean) ?? false)
   // Opt-in tablet layout: controls move to a bottom toolbar with scroll buttons.
-  const performanceMode = ref<boolean>(
-    readStored(PERFORMANCE_MODE_STORAGE_KEY, asBoolean) ?? false,
-  )
+  const performanceMode = ref<boolean>(readStored(PERFORMANCE_MODE_STORAGE_KEY, asBoolean) ?? false)
   // Whether the "Display" settings panel in the viewer header is expanded.
   // Chart text size multiplier and font — see `src/sheet/typography.ts`.
   const fontScale = ref<number>(
