@@ -12,6 +12,12 @@ import { drawDiagramSheet, type PdfDoc } from '@/chords/pdf'
 import { fontStack } from '@/sheet/typography'
 import { pageTurnDirection, pageTurnDistance } from '@/sheet/pageTurner'
 import { markChordCells } from '@/sheet/interactive'
+import {
+  insertCreditsHtml,
+  pdfHeaderWithCredits,
+  songCredits,
+  type PdfHeader,
+} from '@/sheet/credits'
 import { handleRovingArrowKey } from '@/sheet/rovingFocus'
 import InstrumentSelector from './InstrumentSelector.vue'
 import KeySelector from './KeySelector.vue'
@@ -43,7 +49,11 @@ const chordNavHintId = useId()
 // line fold on a narrow screen with every chord still above its own word. The
 // table formatter emits one un-wrappable `<table>` per line and overflows.
 const html = computed(() =>
-  song.value ? markChordCells(new HtmlDivFormatter().format(song.value)) : '',
+  song.value
+    ? markChordCells(
+        insertCreditsHtml(new HtmlDivFormatter().format(song.value), songCredits(song.value)),
+      )
+    : '',
 )
 
 // One resolution pass per (song, instrument) — feeds both the click-to-peek
@@ -98,6 +108,16 @@ watch(
       const formatter = new PdfFormatter({
         layout: { chordDiagrams: { enabled: showDiagrams && !drawsOwn } },
       } as unknown as ConstructorParameters<typeof PdfFormatter>[0])
+      // Writer / lyricist line under the header's "By <artist>" line.
+      const header = formatter.configuration?.layout?.header as unknown as PdfHeader | undefined
+      if (header) {
+        const withCredits = pdfHeaderWithCredits(header, songCredits(currentSong))
+        if (withCredits !== header) {
+          formatter.configure({ layout: { header: withCredits } } as unknown as Parameters<
+            typeof formatter.configure
+          >[0])
+        }
+      }
       // chordsheetjs/pdf ships its own nominal copies of the AST classes and (a bug in its
       // .d.ts) types generatePDF as returning node's buffer Blob — cast across both seams.
       formatter.format(
@@ -626,6 +646,15 @@ button:hover {
 .loading {
   color: var(--sv-comment);
   font-style: italic;
+}
+
+.sheet :deep(.credits) {
+  margin: 0 0 1rem;
+  color: var(--sv-comment);
+}
+
+.sheet :deep(.credit) {
+  margin: 0;
 }
 
 .sheet :deep(.chord-sheet) {

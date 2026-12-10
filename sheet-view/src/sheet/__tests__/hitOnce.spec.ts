@@ -13,7 +13,9 @@ describe('bracketHitOnceChords', () => {
   })
 
   it('leaves real markup, directives, comments and tab blocks alone', () => {
-    const src = ['<b>bold</b> <Br>', '{c: hit <G>}', '# <G>', '{sot}', 'A |--<G>--', '{eot}'].join('\n')
+    const src = ['<b>bold</b> <Br>', '{c: hit <G>}', '# <G>', '{sot}', 'A |--<G>--', '{eot}'].join(
+      '\n',
+    )
     expect(bracketHitOnceChords(src)).toBe(src)
   })
 

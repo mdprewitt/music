@@ -15,6 +15,7 @@ import {
   type Line,
   type Song,
 } from 'chordsheetjs'
+import { songCredits, type Credit } from '@/sheet/credits'
 
 export type InlineToken =
   | { kind: 'pair'; chord: string; lyrics: string }
@@ -38,6 +39,8 @@ export interface InlineParagraph {
 export interface InlineSheet {
   title: string | null
   subtitle: string | null
+  /** Artist / writer / lyricist lines shown under the title. */
+  credits: Credit[]
   paragraphs: InlineParagraph[]
 }
 
@@ -90,5 +93,5 @@ export function toInlineSheet(song: Song): InlineSheet {
     paragraphs.push({ label: paragraph.label, type: paragraph.type, lines })
   }
 
-  return { title: song.title, subtitle: song.subtitle, paragraphs }
+  return { title: song.title, subtitle: song.subtitle, credits: songCredits(song), paragraphs }
 }

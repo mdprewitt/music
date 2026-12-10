@@ -110,6 +110,9 @@ function activateChord(event: Event, name: string) {
          it and skip a level from this component's own perspective (1.3.1). -->
     <h2 v-if="sheet.title" class="title">{{ sheet.title }}</h2>
     <h3 v-if="sheet.subtitle" class="subtitle">{{ sheet.subtitle }}</h3>
+    <div v-if="sheet.credits.length" class="credits">
+      <p v-for="c in sheet.credits" :key="c.kind" class="credit" :class="c.kind">{{ c.text }}</p>
+    </div>
 
     <section
       v-for="(paragraph, pi) in sheet.paragraphs"
@@ -162,6 +165,21 @@ function activateChord(event: Event, name: string) {
   font-weight: normal;
   margin: 0 0 1rem;
   color: var(--sv-comment);
+}
+
+/* Artist / writer / lyricist, under the title (and subtitle when there is one). */
+.credits {
+  margin: -0.75rem 0 1rem;
+  color: var(--sv-comment);
+}
+
+.title + .credits {
+  margin-top: 0;
+}
+
+.credit {
+  margin: 0;
+  font-size: 0.95em;
 }
 
 .paragraph {
